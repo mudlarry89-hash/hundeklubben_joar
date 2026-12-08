@@ -1,6 +1,6 @@
 import './style.css'
 
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from "firebase/auth";
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, addDoc } from "firebase/firestore";
@@ -20,11 +20,13 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db =getFirestore(app);
+const db = getFirestore(app);
 
 
 /* === UI - Elementer === */
-
+const UsernameInp = document.querySelector<HTMLInputElement>("#username-input")
+const createAcountBtn = document.querySelector<HTMLInputElement>("#create-acount-btn")
+const showNameInp = document.querySelector<HTMLDivElement>("#names-input")
 const loggedInView = document.querySelector<HTMLDivElement>("#logged-in-view")
 const loggedOutView = document.querySelector<HTMLDivElement>("#logged-out-view")
 const signInBnt = document.querySelector<HTMLButtonElement>("#sign-in-btn")
@@ -32,9 +34,17 @@ const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
 
+
+const noOfDogsInp = document.querySelector<HTMLInputElement>("#no-of-dogs-inp")
+const dateOfBirthInp = document.querySelector<HTMLInputElement>("#date-of-birth-inp")
+
+const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
+
+
 /* === Event listerner === */
 signInBnt?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
+addToDbBtn?.addEventListener("click", addToDb)
 
 /* == run code == */
 showLoggedOutView()
@@ -55,60 +65,73 @@ showLoggedOutView()
 /** === funk */
 function authSignInWithEmail() {
     console.log("sign in with email")
-   
 
-    const auth = getAuth();
+
+
     const password: string = passwordInput.value
     const email: string = emailInput.value
     signInWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
             // Signed in 
-            const user = userCredential.user;
-            // ...
+            showLoggedInView()
         })
         .catch((error) => {
             const errorCode = error.code;
             const errorMessage = error.message;
+            alert(errorMessage)
+            console.log(errorMessage)
         });
-    showLoggedInView()
 }
+
 function authRegisterWithEmail() {
     console.log("registerd with email")
     const password: string = passwordInput.value
     const email: string = emailInput.value
+    showNameInpView()
+    //make button create user work for making users
     createUserWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
             // Signed up 
             const user = userCredential.user;
             // ...
+            
         })
         .catch((error) => {
             const errorCode = error.code;
             const errorMessage = error.message;
+            alert(errorMessage)
+            console.log(errorMessage)
             // ..
         });
 
     emailInput.value = ""
     passwordInput.value = ""
-    showLoggedInView()
+
 
 }
 
 /* == UI funk == */
 function showLoggedInView() {
-    loggedInView.style.display = "flex"
+    loggedInView.style.display = "block"
     loggedOutView.style.display = "none"
+    window.location.href = '/users.html'
 }
 function showLoggedOutView() {
     if (loggedInView) {
         loggedInView.style.display = "none"
     }
     if (loggedOutView) {
-        loggedOutView.style.display = "flex"
+        loggedOutView.style.display = "block"
     }
-    
-    
+
+
 }
+function showNameInpView() {
+    showNameInp.style.display = "block"
+    signInBnt.style.display = "none"
+    registerBtn.style.display = "none"
+}
+
 
 //await addDoc(collection(db, "users"), {
 //    firstName: "john",
@@ -116,25 +139,35 @@ function showLoggedOutView() {
 //    noOfDogs: "67"
 //
 //})
-const firstNameInp = document.querySelector<HTMLInputElement>("#first-name-inp")
 
-const lastNameInp = document.querySelector<HTMLInputElement>("#last-name-inp")
-
-const noOfDogsInp = document.querySelector<HTMLInputElement>("#no-of-dogs-inp")
-
-const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
+async function addUserToDb() {
+    const UsernameInp: string = usernamein.value
 
 
-addToDbBtn?.addEventListener("click", addToDb)
+    await addDoc(collection(db, "users"), {
+
+        dateOfBirth: dateOfBirth
+//make user creation
+    })
+}
+
 
 async function addToDb() {
     const firstName: string = firstNameInp.value
-    const lastName: string = lastNameInp.value
-    const noOfDogs: number = Number(noOfDogsInp.value)
+    const dateOfBirth: date = date(dateOfBirthInp.value)
 
     await addDoc(collection(db, "users"), {
         firstName: firstName,
-        lastName: lastName,
-        noOfDogs: noOfDogs
+        dateOfBirth: dateOfBirth
+   // make dogs get added to the database
     })
 }
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        console.log("logged in")
+
+    } else {
+        console.log("logged out")
+        window.location.href = "/"
+    }
+});
