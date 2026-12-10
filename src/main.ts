@@ -33,6 +33,7 @@ const signInBnt = document.querySelector<HTMLButtonElement>("#sign-in-btn")
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
+const returnToLogin = document.querySelector<HTMLButtonElement>("#return-to-login-page")
 
 
 const noOfDogsInp = document.querySelector<HTMLInputElement>("#no-of-dogs-inp")
@@ -45,6 +46,8 @@ const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
 signInBnt?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
 addToDbBtn?.addEventListener("click", addToDb)
+createAcountBtn?.addEventListener("click", createUser)
+returnToLogin?.addEventListener("click", dontShowNameInpView)
 
 /* == run code == */
 showLoggedOutView()
@@ -89,10 +92,43 @@ function authRegisterWithEmail() {
     const email: string = emailInput.value
     showNameInpView()
     //make button create user work for making users
+}
+
+
+
+
+function createUser() {
+    const userNameVar:string = UsernameInp.value
+    if (!userNameVar) {
+        alert("ingen brukernavn oplyst")
+        return
+        
+    }
+    const email:string = emailInput.value
+    const password:string = passwordInput.value
     createUserWithEmailAndPassword(auth, email, password)
+
+
         .then((userCredential) => {
             // Signed up 
             const user = userCredential.user;
+           
+            saveUsername(userNameVar)
+           
+            emailInput.value = ""
+            passwordInput.value = ""
+            UsernameInp.value = ""
+            
+            
+            
+            
+            
+            
+            
+            showLoggedInView(
+            )
+
+            
             // ...
             
         })
@@ -102,15 +138,16 @@ function authRegisterWithEmail() {
             alert(errorMessage)
             console.log(errorMessage)
             // ..
-        });
-
-    emailInput.value = ""
-    passwordInput.value = ""
-
-
+        }); 
 }
 
+
+
+
+
+
 /* == UI funk == */
+
 function showLoggedInView() {
     loggedInView.style.display = "block"
     loggedOutView.style.display = "none"
@@ -132,6 +169,11 @@ function showNameInpView() {
     registerBtn.style.display = "none"
 }
 
+function dontShowNameInpView() {
+    showNameInp.style.display = "none"
+    signInBnt.style.display = "block"
+    registerBtn.style.display = "block"
+}
 
 //await addDoc(collection(db, "users"), {
 //    firstName: "john",
@@ -150,6 +192,18 @@ async function addUserToDb() {
 //make user creation
     })
 }
+
+async function saveUsername(username) {
+  await setDoc(doc(db, "users", auth.currentUser!.uid), {
+    username: username,
+    createdAt: new Date()
+  });
+}
+
+
+
+
+
 
 
 async function addToDb() {
@@ -171,3 +225,20 @@ onAuthStateChanged(auth, (user) => {
         window.location.href = "/"
     }
 });
+/*     createUserWithEmailAndPassword(auth, email, password)
+
+        .then((userCredential) => {
+            // Signed up 
+            const user = userCredential.user;
+            emailInput.value = ""
+            passwordInput.value = ""
+            // ...
+            
+        })
+        .catch((error) => {
+            const errorCode = error.code;
+            const errorMessage = error.message;
+            alert(errorMessage)
+            console.log(errorMessage)
+            // ..
+        }); */

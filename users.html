@@ -6,23 +6,42 @@
     <title>Document</title>
 </head>
 <body>
-    <label for="firstNameImp">fornavn:</label>
-    <input type="text" id="first-name-inp" name="firstNameImp">
-  
-    <label for="lastNameImp">sistenavn:</label>
-    <input type="text" id="last-name-inp">
-   
 
-    
-    <label for="dateOfBrithImp">hundens fødelsdato</label>
-    <input type="date" id="date-of-birth-inp">
+    <header>
+        <h2 id="usernamedisplay"></h2>
+    </header>
 
-    <button id="btn"> legg til</button>
 
-    <div id="output">
 
-</div>
-    <script type="module" src="/src/main.ts"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <main>
+        <div id="add-dog-view">
+            <label for="dog-name-inp">hundens navn:</label> <br>
+            <input type="text" id="dog-name-inp" name="dog-name-inp"><br>
+
+            <label for="dog-birth-inp">hundens fødeslsdato:</label><br>
+            <input type="date" id="dog-birth-inp" name="dog-birth-inp"><br>
+
+            <label for="dog-race-inp">hundens rase:</label><br>
+            <input type="text" id="dog-race-inp" name="dog-race-inp"><br>
+
+            <label for="add-dog-bnt">legg til hunden:</label><br>
+            <button id="add-dog-bnt" name="add-dog-bnt">klikk</button><br>
+        </div>
+    </main>
+<script type="module" src="/src/users.ts"></script>
     
 
 </body>
