@@ -9,6 +9,10 @@
 </head>
 
 <body>
+      <header>
+        <h1 id="usernamedisplay">Logg inn!</h1>
+    </header>
+    <main>
   <section id="logged-out-view">
     <div class="login-form">
       <label for="email-input">E-post:</label><br>
@@ -20,13 +24,13 @@
       <br>
 
       <div id="names-input">
-        <lable for="username-input">User name:</lable> <br>
+        <lable for="username-input">Brukernavn:</lable> <br>
         <input type="text" id="username-input">
 
         <br>
-        <button id="return-to-login-page">gå tilbake</button>
+        <button id="return-to-login-page">Gå tilbake</button>
         <br>
-        <button id="create-acount-btn">Create acount</button>
+        <button id="create-acount-btn">Opprett bruker</button>
       </div>
 
 
@@ -37,11 +41,12 @@
 
   </section>
 
+
   <section id="logged-in-view">
     <h1>Du er logget inn!</h1>
 
-
   </section>
+  </main>
   <script type="module" src="/src/main.ts"></script>
 </body>
 

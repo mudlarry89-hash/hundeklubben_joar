@@ -1,9 +1,9 @@
 import './style.css'
 
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc } from "firebase/firestore";
+import { getFirestore, collection, addDoc, setDoc, doc, getDoc } from "firebase/firestore";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -34,20 +34,20 @@ const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
 const returnToLogin = document.querySelector<HTMLButtonElement>("#return-to-login-page")
+const usernameDisplay = document.querySelector<HTMLButtonElement>("#usernamedisplay")
 
 
-const noOfDogsInp = document.querySelector<HTMLInputElement>("#no-of-dogs-inp")
-const dateOfBirthInp = document.querySelector<HTMLInputElement>("#date-of-birth-inp")
 
-const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
+
+
 
 
 /* === Event listerner === */
 signInBnt?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
-addToDbBtn?.addEventListener("click", addToDb)
 createAcountBtn?.addEventListener("click", createUser)
 returnToLogin?.addEventListener("click", dontShowNameInpView)
+
 
 /* == run code == */
 showLoggedOutView()
@@ -66,6 +66,13 @@ showLoggedOutView()
 
 
 /** === funk */
+
+
+
+
+
+
+
 function authSignInWithEmail() {
     console.log("sign in with email")
 
@@ -97,40 +104,37 @@ function authRegisterWithEmail() {
 
 
 
+
+
+
+
+
+
 function createUser() {
-    const userNameVar:string = UsernameInp.value
+    const userNameVar: string = UsernameInp.value
     if (!userNameVar) {
         alert("ingen brukernavn oplyst")
         return
-        
+
     }
-    const email:string = emailInput.value
-    const password:string = passwordInput.value
+    const email: string = emailInput.value
+    const password: string = passwordInput.value
     createUserWithEmailAndPassword(auth, email, password)
 
 
         .then((userCredential) => {
             // Signed up 
             const user = userCredential.user;
-           
+
             saveUsername(userNameVar)
-           
+
             emailInput.value = ""
             passwordInput.value = ""
             UsernameInp.value = ""
-            
-            
-            
-            
-            
-            
-            
-            showLoggedInView(
-            )
 
-            
-            // ...
-            
+
+
+
         })
         .catch((error) => {
             const errorCode = error.code;
@@ -138,9 +142,20 @@ function createUser() {
             alert(errorMessage)
             console.log(errorMessage)
             // ..
-        }); 
+        });
 }
 
+async function getUsername() {
+    const docRef = doc(db, "users", auth.currentUser!.uid);
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        usernameDisplay.textContent = docSnap.get("username");
+    } else {
+        // docSnap.data() will be undefined in this case
+        console.log("No such document!");
+    }
+}
 
 
 
@@ -151,7 +166,6 @@ function createUser() {
 function showLoggedInView() {
     loggedInView.style.display = "block"
     loggedOutView.style.display = "none"
-    window.location.href = '/users.html'
 }
 function showLoggedOutView() {
     if (loggedInView) {
@@ -182,22 +196,17 @@ function dontShowNameInpView() {
 //
 //})
 
-async function addUserToDb() {
-    const UsernameInp: string = usernamein.value
 
-
-    await addDoc(collection(db, "users"), {
-
-        dateOfBirth: dateOfBirth
-//make user creation
-    })
-}
 
 async function saveUsername(username) {
-  await setDoc(doc(db, "users", auth.currentUser!.uid), {
-    username: username,
-    createdAt: new Date()
-  });
+    console.log("working")
+    await setDoc(doc(db, "users", auth.currentUser!.uid), {
+        username: username,
+        createdAt: new Date()
+    });
+
+    showLoggedInView()
+    window.location.href = '/users.html'
 }
 
 
@@ -206,23 +215,15 @@ async function saveUsername(username) {
 
 
 
-async function addToDb() {
-    const firstName: string = firstNameInp.value
-    const dateOfBirth: date = date(dateOfBirthInp.value)
 
-    await addDoc(collection(db, "users"), {
-        firstName: firstName,
-        dateOfBirth: dateOfBirth
-   // make dogs get added to the database
-    })
-}
 onAuthStateChanged(auth, (user) => {
     if (user) {
         console.log("logged in")
+        window.location.href = '/users.html'
 
     } else {
         console.log("logged out")
-        window.location.href = "/"
+   
     }
 });
 /*     createUserWithEmailAndPassword(auth, email, password)
